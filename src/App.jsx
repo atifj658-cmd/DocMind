@@ -7,15 +7,29 @@ import Dashboard from "./pages/Dashboard";
 import Documents from "./pages/Documents";
 import Chat from "./pages/Chat";
 import Search from "./pages/Search";
+import Settings from "./pages/Settings";
 
+// Shared application state
 function App() {
-
-  // Shared document library for Documents and Chat pages
+  // Shared document library
   const [files, setFiles] = useState([]);
+
+  // Chat conversations
+  const [conversations, setConversations] = useState([]);
+
+  // Currently active conversation
+  const [activeConversationId, setActiveConversationId] = useState(null);
+  //  Theme state for the entire application
+  const [theme, setTheme] = useState("light");
 
   return (
     <BrowserRouter>
-      <MainLayout>
+      <MainLayout
+  conversations={conversations}
+  setActiveConversationId={setActiveConversationId}
+  theme={theme}
+  setTheme={setTheme}
+>
         <Routes>
           <Route path="/" element={<Dashboard />} />
 
@@ -33,13 +47,27 @@ function App() {
             path="/chat"
             element={
               <Chat
-                files={files}
-                setFiles={setFiles}
-              />
+  key={activeConversationId || "new-chat"}
+  files={files}
+  setFiles={setFiles}
+  conversations={conversations}
+  setConversations={setConversations}
+  activeConversationId={activeConversationId}
+  setActiveConversationId={setActiveConversationId}
+/>
             }
           />
 
           <Route path="/search" element={<Search />} />
+         <Route
+  path="/settings"
+  element={
+    <Settings
+      theme={theme}
+      setTheme={setTheme}
+    />
+  }
+/>
         </Routes>
       </MainLayout>
     </BrowserRouter>

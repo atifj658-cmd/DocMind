@@ -1,31 +1,31 @@
 
-import { useState } from "react";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 
-function MainLayout({ children }) {
-
-  const [theme, setTheme] = useState("light");
+function MainLayout({
+  children,
+  conversations,
+  setActiveConversationId,
+  theme,
+  setTheme
+}) {
+  // const [theme, setTheme] = useState("light");
 
   return (
     <div className={`app-shell ${theme}`}>
+  <Sidebar
+    conversations={conversations}
+    setActiveConversationId={setActiveConversationId}
+  />
 
-      <Sidebar />
+  <div className="main-content">
+    <Navbar theme={theme} setTheme={setTheme} />
 
-      <div className="main-content">
-
-        <Navbar
-          theme={theme}
-          setTheme={setTheme}
-        />
-
-        <main className="page-content">
-          {children}
-        </main>
-
-      </div>
-
-    </div>
+    <main className="page-content">
+      {children}
+    </main>
+  </div>
+</div>
   );
 }
 

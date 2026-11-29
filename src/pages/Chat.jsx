@@ -1,40 +1,57 @@
-
 import "./Chat.css";
 import { useState, useEffect, useRef } from "react";
 
-function Chat({ files, setFiles }) {
+const getCurrentTimestamp = () => Date.now();
+
+function Chat({
+  files,
+  setFiles,
+  conversations,
+  setConversations,
+  activeConversationId,
+  setActiveConversationId
+}) {
   const [selectedAction, setSelectedAction] = useState("");
   const [selectedDocuments, setSelectedDocuments] = useState([]);
   const [pendingFiles, setPendingFiles] = useState([]);
   const [message, setMessage] = useState("");
-  const [messages, setMessages] = useState([]);
   const [attachmentMenuOpen, setAttachmentMenuOpen] = useState(false);
   const [documentDropdownOpen, setDocumentDropdownOpen] = useState(false);
   const [uploadMessage, setUploadMessage] = useState("");
+
   const uploadInputRef = useRef(null);
-
   const attachmentRef = useRef(null);
-const documentRef = useRef(null);
+  const documentRef = useRef(null);
 
-useEffect(() => {
-  const handleOutsideClick = (event) => {
-    if (
-      attachmentRef.current &&
-      !attachmentRef.current.contains(event.target) &&
-      documentRef.current &&
-      !documentRef.current.contains(event.target)
-    ) {
-      setAttachmentMenuOpen(false);
-      setDocumentDropdownOpen(false);
-    }
-  };
+  // Get the currently active conversation
+  const activeConversation = conversations.find(
+    (chat) => chat.id === activeConversationId
+  );
 
-  document.addEventListener("mousedown", handleOutsideClick);
+  // Get messages from the active conversation
+  const messages = activeConversation?.messages || [];
 
-  return () => {
-    document.removeEventListener("mousedown", handleOutsideClick);
-  };
-}, []);
+  // Close attachment menus when clicking outside
+  useEffect(() => {
+    const handleOutsideClick = (event) => {
+      const clickedOutsideAttachment =
+        !attachmentRef.current?.contains(event.target);
+
+      const clickedOutsideDocuments =
+        !documentRef.current?.contains(event.target);
+
+      if (clickedOutsideAttachment && clickedOutsideDocuments) {
+        setAttachmentMenuOpen(false);
+        setDocumentDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
+  }, []);
 
   const quickActions = [
     { name: "Summary", prompt: "Summarize the selected documents." },
@@ -45,7 +62,7 @@ useEffect(() => {
     { name: "Translate", prompt: "Translate the selected documents." }
   ];
 
-  // Combine existing library documents and temporary attachments for preview
+  // Combine existing library documents and temporary attachments
   const selectedAttachments = selectedDocuments
     .map((id) =>
       pendingFiles.find((file) => file.id === id) ||
@@ -80,7 +97,7 @@ useEffect(() => {
         (item) => item.name.toLowerCase() === file.name.toLowerCase()
       );
 
-      // Reuse an existing library document instead of uploading it again
+      // Reuse an existing document instead of uploading it again
       if (existingFile || pendingFile) {
         const existingId = existingFile?.id || pendingFile?.id;
 
@@ -142,47 +159,83 @@ useEffect(() => {
 
   // Remove an attachment without deleting it from My Documents
   const handleRemoveAttachment = (id) => {
-    setSelectedDocuments((prev) => prev.filter((item) => item !== id));
+    setSelectedDocuments((prev) =>
+      prev.filter((item) => item !== id)
+    );
 
     setPendingFiles((prev) =>
       prev.filter((file) => file.id !== id)
     );
   };
 
-  // Send message and add new attachments to the shared document library
+  // Send message and save it in the active conversation
   const handleSend = () => {
     const trimmedMessage = message.trim();
 
     if (!trimmedMessage && selectedAttachments.length === 0) return;
 
+    const timestamp = getCurrentTimestamp();
+
     const newMessage = {
       id: crypto.randomUUID(),
+      role: "user",
       content: trimmedMessage,
+      timestamp,
       attachments: selectedAttachments.map((file) => ({
         id: file.id,
         name: file.name
       }))
     };
 
-    setMessages((prev) => [...prev, newMessage]);
-
-    if (pendingFiles.length > 0) {
-      setFiles((prev) => {
-        const newFiles = pendingFiles.filter(
-          (newFile) => !prev.some((file) => file.id === newFile.id)
+    // Save newly uploaded pending files to main files library
+    if (pendingFiles.length > 0 && setFiles) {
+      setFiles((prevFiles) => {
+        const newUniqueFiles = pendingFiles.filter(
+          (pf) => !prevFiles.some((existing) => existing.id === pf.id)
         );
-
-        return [...prev, ...newFiles];
+        return [...prevFiles, ...newUniqueFiles];
       });
     }
 
-    setPendingFiles([]);
-    setSelectedDocuments([]);
+    // Update active conversation or create a new one if none is active
+    if (activeConversationId) {
+      setConversations((prevConversations) =>
+        prevConversations.map((chat) =>
+          chat.id === activeConversationId
+            ? {
+                ...chat,
+                title:
+                  chat.messages.length === 0 && trimmedMessage
+                    ? trimmedMessage.slice(0, 30)
+                    : chat.title,
+                messages: [...chat.messages, newMessage]
+              }
+            : chat
+        )
+      );
+    } else {
+      const newChatId = crypto.randomUUID();
+      const newConversation = {
+        id: newChatId,
+        title: trimmedMessage ? trimmedMessage.slice(0, 30) : "New Chat",
+        createdAt: timestamp,
+        messages: [newMessage]
+      };
+      setConversations((prev) => [newConversation, ...prev]);
+      if (setActiveConversationId) {
+        setActiveConversationId(newChatId);
+      }
+    }
+
+    // Clear composer after sending
     setMessage("");
     setSelectedAction("");
+    setSelectedDocuments([]);
+    setPendingFiles([]);
     setUploadMessage("");
   };
 
+  // Handle quick actions
   const handleQuickAction = (action) => {
     setSelectedAction(action.name);
     setMessage(action.prompt);
@@ -190,7 +243,6 @@ useEffect(() => {
 
   return (
     <div className="chat-page">
-
       {/* Page Header */}
       <div className="chat-header">
         <h1>Chat with Documents</h1>
@@ -217,7 +269,6 @@ useEffect(() => {
 
       {/* Chat Area */}
       <div className="chat-container">
-
         {/* Chat Messages */}
         <div className="chat-messages">
           {messages.length === 0 ? (
@@ -230,7 +281,7 @@ useEffect(() => {
               <div className="user-message" key={item.id}>
                 {item.content && <p>{item.content}</p>}
 
-                {item.attachments.length > 0 && (
+                {item.attachments?.length > 0 && (
                   <div className="message-attachments">
                     {item.attachments.map((attachment) => (
                       <span key={attachment.id}>
@@ -247,7 +298,6 @@ useEffect(() => {
 
         {/* Message Composer */}
         <div className="chat-composer">
-
           {/* Selected Document Previews */}
           {selectedAttachments.length > 0 && (
             <div className="attachment-preview">
@@ -275,47 +325,46 @@ useEffect(() => {
 
           {/* Input Area */}
           <div className="chat-input-area">
-
             {/* Attachment Menu */}
             <div className="attachment-menu-wrapper" ref={attachmentRef}>
               <button
-  type="button"
-  className="attachment-icon-btn"
-  onClick={() => {
-    setAttachmentMenuOpen((prev) => !prev);
-    setDocumentDropdownOpen(false);
-  }}
-  aria-label="Attach documents"
-  title="Attach documents"
->
-  <svg
-    width="21"
-    height="21"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.82l8.49-8.48" />
-  </svg>
-</button>
+                type="button"
+                className="attachment-icon-btn"
+                onClick={() => {
+                  setAttachmentMenuOpen((prev) => !prev);
+                  setDocumentDropdownOpen(false);
+                }}
+                aria-label="Attach documents"
+                title="Attach documents"
+              >
+                <svg
+                  width="21"
+                  height="21"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.82l8.49-8.48" />
+                </svg>
+              </button>
 
               {attachmentMenuOpen && (
                 <div className="attachment-menu">
+                  <button
+                    type="button"
+                    className="attachment-menu-item"
+                    onClick={() => {
+                      setAttachmentMenuOpen(false);
+                      uploadInputRef.current?.click();
+                    }}
+                  >
+                    <i className="fa-solid fa-upload"></i>
+                    Upload New Document
+                  </button>
 
-                 <button
-  type="button"
-  className="attachment-menu-item"
-  onClick={() => {
-    setAttachmentMenuOpen(false);
-    uploadInputRef.current?.click();
-  }}
->
-  <i className="fa-solid fa-upload"></i>
-  Upload New Document
-</button>
                   <button
                     type="button"
                     className="attachment-menu-item"
@@ -327,19 +376,18 @@ useEffect(() => {
                     <i className="fa-regular fa-folder-open"></i>
                     Choose from My Documents
                   </button>
-
                 </div>
               )}
 
-             <input
-  ref={uploadInputRef}
-  id="chat-file-upload"
-  type="file"
-  accept=".pdf,.doc,.docx,.xls,.xlsx"
-  multiple
-  hidden
-  onChange={handleChatUpload}
-/>
+              <input
+                ref={uploadInputRef}
+                id="chat-file-upload"
+                type="file"
+                accept=".pdf,.doc,.docx,.xls,.xlsx"
+                multiple
+                hidden
+                onChange={handleChatUpload}
+              />
             </div>
 
             <input
@@ -362,6 +410,7 @@ useEffect(() => {
             <div className="document-dropdown" ref={documentRef}>
               <div className="document-dropdown-header">
                 <strong>My Documents</strong>
+
                 <button
                   type="button"
                   onClick={() => setDocumentDropdownOpen(false)}
@@ -394,10 +443,11 @@ useEffect(() => {
                 </div>
               )}
 
-              <p className="document-limit">Select up to 2 documents per message.</p>
+              <p className="document-limit">
+                Select up to 2 documents per message.
+              </p>
             </div>
           )}
-
         </div>
       </div>
     </div>
