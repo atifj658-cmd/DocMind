@@ -31,7 +31,15 @@ function App() {
   setTheme={setTheme}
 >
         <Routes>
-          <Route path="/" element={<Dashboard />} />
+          <Route
+  path="/"
+  element={
+    <Dashboard
+      files={files}
+      conversations={conversations}
+    />
+  }
+/>
 
           <Route
             path="/documents"

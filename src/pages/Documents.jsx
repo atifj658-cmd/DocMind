@@ -1,4 +1,4 @@
-
+import "./Documents.css";
 import { useState, useEffect, useMemo } from "react";
 
 function Documents({ files, setFiles }) {
@@ -45,11 +45,12 @@ function Documents({ files, setFiles }) {
     });
 
     // Sirf unique files ko existing list mein add karna
-   const newFiles = uniqueFiles.map((file) => ({
+  const newFiles = uniqueFiles.map((file) => ({
   id: crypto.randomUUID(),
   file: file,
   name: file.name,
-  size: file.size
+  size: file.size,
+  uploadedAt: Date.now()
 }));
 
 setFiles((prev) => [...prev, ...newFiles]);
@@ -174,7 +175,26 @@ useEffect(() => {
       URL.revokeObjectURL(url);
     }, 1000);
   };
+const handlePreviewDownload = () => {
+  if (!previewFile) return;
 
+  const link = document.createElement("a");
+  link.href = previewUrl;
+  link.download = previewFile.name;
+  link.click();
+};
+
+const handlePreviewPrint = () => {
+  if (!previewUrl) return;
+
+  const printWindow = window.open(previewUrl, "_blank");
+
+  if (printWindow) {
+    printWindow.addEventListener("load", () => {
+      printWindow.print();
+    });
+  }
+};
   // =====================================
   // 8. Main UI
   // =====================================
@@ -293,31 +313,41 @@ useEffect(() => {
 
       {/* PDF Preview Modal */}
       {previewFile && (
-        <div className="preview-modal">
-          <div className="preview-container">
+  <div className="preview-modal">
+    <div className="preview-container">
 
-            <div className="preview-header">
-              <h3>{previewFile.name}</h3>
+      <div className="preview-header">
+        <h3>{previewFile.name}</h3>
 
-              <button
-                className="close-preview"
-                onClick={() => setPreviewFile(null)}
-              >
-                ✕
-              </button>
-            </div>
+        <div className="preview-actions">
+          <button onClick={handlePreviewDownload}>
+            Download
+          </button>
 
-            {previewUrl && (
-              <iframe
-                src={previewUrl}
-                title="PDF Document Preview"
-                className="pdf-viewer"
-              />
-            )}
+          <button onClick={handlePreviewPrint}>
+            Print
+          </button>
 
-          </div>
+          <button
+            className="close-preview"
+            onClick={() => setPreviewFile(null)}
+          >
+            ✕
+          </button>
         </div>
+      </div>
+
+      {previewUrl && (
+        <iframe
+          src={previewUrl}
+          title="PDF Document Preview"
+          className="pdf-viewer"
+        />
       )}
+
+    </div>
+  </div>
+)}
 
       {/*
         FRONTEND PHASE:

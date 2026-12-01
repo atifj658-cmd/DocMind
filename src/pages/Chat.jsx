@@ -188,14 +188,20 @@ function Chat({
     };
 
     // Save newly uploaded pending files to main files library
-    if (pendingFiles.length > 0 && setFiles) {
-      setFiles((prevFiles) => {
-        const newUniqueFiles = pendingFiles.filter(
-          (pf) => !prevFiles.some((existing) => existing.id === pf.id)
-        );
-        return [...prevFiles, ...newUniqueFiles];
-      });
-    }
+  if (pendingFiles.length > 0 && setFiles) {
+  setFiles((prevFiles) => {
+    const newUniqueFiles = pendingFiles
+      .filter(
+        (pf) => !prevFiles.some((existing) => existing.id === pf.id)
+      )
+      .map((file) => ({
+        ...file,
+        uploadedAt: file.uploadedAt || timestamp
+      }));
+
+    return [...prevFiles, ...newUniqueFiles];
+  });
+}
 
     // Update active conversation or create a new one if none is active
     if (activeConversationId) {

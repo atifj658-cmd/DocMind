@@ -1,28 +1,46 @@
-
+import "./Navbar.css";
 import { useState } from "react";
 import {
   Search,
   Bell,
   User,
   Palette,
-  Check
+  Check,
+  Menu,
+  FileText
 } from "lucide-react";
 import { useLocation } from "react-router-dom";
 
-function Navbar({ theme, setTheme }) {
+function Navbar({ theme, setTheme, onMenuClick })  {
 
   const location = useLocation();
   const [showThemes, setShowThemes] = useState(false);
 
   let pageTitle;
+let pageSubtitle;
 
-  if (location.pathname === "/") pageTitle = "Dashboard";
-  else if (location.pathname === "/documents") pageTitle = "My Documents";
-  else if (location.pathname === "/chat") pageTitle = "AI Chat";
-  else if (location.pathname === "/search") pageTitle = "AI Search";
-  else if (location.pathname === "/history") pageTitle = "Chat History";
-  else if (location.pathname === "/settings") pageTitle = "Settings";
-  else pageTitle = "DocMind";
+if (location.pathname === "/") {
+  pageTitle = "Dashboard";
+  pageSubtitle = "Your workspace at a glance";
+} else if (location.pathname === "/documents") {
+  pageTitle = "My Documents";
+  pageSubtitle = "Manage your uploaded documents";
+} else if (location.pathname === "/chat") {
+  pageTitle = "AI Chat";
+  pageSubtitle = "Chat with your documents using AI";
+} else if (location.pathname === "/search") {
+  pageTitle = "AI Search";
+  pageSubtitle = "Find information across your documents";
+} else if (location.pathname === "/history") {
+  pageTitle = "Chat History";
+  pageSubtitle = "Continue your previous conversations";
+} else if (location.pathname === "/settings") {
+  pageTitle = "Settings";
+  pageSubtitle = "Customize your workspace";
+} else {
+  pageTitle = "DocMind";
+  pageSubtitle = "Your intelligent document workspace";
+}
 
   const themes = [
     { name: "Light", value: "light", color: "#F8FAFC" },
@@ -41,8 +59,27 @@ function Navbar({ theme, setTheme }) {
     <header className="navbar">
 
       <div className="navbar-left">
-        <h2>{pageTitle}</h2>
-      </div>
+  <button
+    type="button"
+    className="navbar-menu-btn"
+    onClick={onMenuClick}
+    aria-label="Open navigation menu"
+  >
+    <Menu size={22} />
+  </button>
+
+  <div className="navbar-brand">
+    <div className="navbar-brand-icon">
+      <FileText size={19} />
+    </div>
+    <span>DocMind</span>
+  </div>
+
+ <div className="navbar-page-heading">
+  <h2>{pageTitle}</h2>
+  <p>{pageSubtitle}</p>
+</div>
+</div>
 
       <div className="navbar-right">
 

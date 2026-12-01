@@ -1,0 +1,281 @@
+
+/* ==============================
+   SIDEBAR
+================================ */
+
+.sidebar {
+  width: 260px;
+  height: 100vh;
+  box-sizing: border-box;
+  background: #111827;
+  color: #F8FAFC;
+  padding: 25px 18px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Logo */
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 45px;
+  padding-left: 8px;
+  flex-shrink: 0;
+}
+
+.logo-icon {
+  width: 38px;
+  height: 38px;
+  background: #6366F1;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: bold;
+  color: white;
+}
+
+.sidebar-logo h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* Menu Heading */
+.menu-heading {
+  color: #94A3B8;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  margin: 0 0 15px 10px;
+}
+
+/* Menu Links */
+.sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.menu-link {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: #CBD5E1;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+.menu-link:hover {
+  background: #263247;
+  color: white;
+}
+
+.menu-link.active {
+  background: #6366F1;
+  color: white;
+}
+
+/* Chat History Section */
+.chat-history-section {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 140px;
+  overflow: visible;
+}
+
+.chat-history-header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* New Chat Button */
+.new-chat-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 11px;
+  border: 1px solid #6366F1;
+  border-radius: 8px;
+  background: #6366F1;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+  flex-shrink: 0;
+}
+
+.new-chat-btn:hover {
+  background: #4F46E5;
+}
+
+/* History Toggle */
+.history-toggle-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 8px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #CBD5E1;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s;
+  flex-shrink: 0;
+}
+
+.history-toggle-btn:hover {
+  background: #263247;
+  color: white;
+}
+
+.history-toggle-btn span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.history-chevron {
+  transition: transform 0.2s ease;
+}
+
+.history-chevron.open {
+  transform: rotate(180deg);
+}
+
+/* Conversation List */
+.chat-history-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 60px;
+  gap: 5px;
+  margin-top: 5px;
+  padding-right: 3px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.history-chat-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 9px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #94A3B8;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.history-chat-item:hover {
+  background: #263247;
+  color: white;
+}
+
+.history-chat-item svg {
+  flex-shrink: 0;
+}
+
+.history-chat-item span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.empty-history {
+  padding: 10px;
+  color: #64748B;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* History Scrollbar */
+.chat-history-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.chat-history-list::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 10px;
+}
+
+/* Sidebar Footer */
+.sidebar-footer {
+  margin-top: auto;
+  padding: 18px 5px 0;
+  color: #94A3B8;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.sidebar-footer span {
+  display: block;
+  margin-top: 7px;
+  font-size: 11px;
+}
+
+/* Sidebar Theme Support */
+.app-shell .sidebar {
+  background: var(--sidebar-bg);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+/* Sidebar overlay - hidden by default */
+.sidebar-overlay {
+  display: none;
+}
+/* Mobile Sidebar Drawer */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 260px;
+    height: 100vh;
+    height: 100dvh;
+    z-index: 1001;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    box-shadow: none;
+  }
+
+  .sidebar.mobile-open {
+    transform: translateX(0);
+    box-shadow: 5px 0 25px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Overlay behind the mobile sidebar */
+  .sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: rgba(15, 23, 42, 0.55);
+    cursor: pointer;
+  }
+}

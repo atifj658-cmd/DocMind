@@ -1,4 +1,4 @@
-
+import "./Sidebar.css";
 import { useState } from "react";
 import {
   LayoutDashboard,
@@ -13,7 +13,12 @@ import {
 
 import { NavLink, useNavigate } from "react-router-dom";
 
-function Sidebar({ conversations = [], setActiveConversationId }) {
+function Sidebar({
+  conversations = [],
+  setActiveConversationId,
+  isMobileOpen,
+  onClose
+}) {
   const navigate = useNavigate();
   const [isHistoryOpen, setIsHistoryOpen] = useState(true);
 
@@ -26,19 +31,20 @@ function Sidebar({ conversations = [], setActiveConversationId }) {
   ];
 
   // Start a new conversation
-  const handleNewChat = () => {
-    setActiveConversationId(null);
-    navigate("/chat");
-  };
-
+ const handleNewChat = () => {
+  setActiveConversationId(null);
+  navigate("/chat");
+  onClose();
+};
   // Open an existing conversation
-  const handleOpenConversation = (conversationId) => {
-    setActiveConversationId(conversationId);
-    navigate("/chat");
-  };
+const handleOpenConversation = (conversationId) => {
+  setActiveConversationId(conversationId);
+  navigate("/chat");
+  onClose();
+};
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${isMobileOpen ? "mobile-open" : ""}`}>
 
       <div className="sidebar-logo">
         <div className="logo-icon">D</div>
@@ -53,12 +59,13 @@ function Sidebar({ conversations = [], setActiveConversationId }) {
 
           return (
             <NavLink
-              to={item.path}
-              key={item.name}
-              className={({ isActive }) =>
-                isActive ? "menu-link active" : "menu-link"
-              }
-            >
+  to={item.path}
+  key={item.name}
+  onClick={onClose}
+  className={({ isActive }) =>
+    isActive ? "menu-link active" : "menu-link"
+  }
+>
               <Icon size={19} />
               <span>{item.name}</span>
             </NavLink>
