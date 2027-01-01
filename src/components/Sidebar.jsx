@@ -58,10 +58,7 @@ const handleOpenConversation = (conversationId) => {
           const Icon = item.icon;
 
           return (
-            <NavLink
-  to={item.path}
-  key={item.name}
-  onClick={onClose}
+            <NavLink to={item.path} key={item.name} onClick={onClose}
   className={({ isActive }) =>
     isActive ? "menu-link active" : "menu-link"
   }

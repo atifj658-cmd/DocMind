@@ -8,7 +8,7 @@ function Documents({ files, setFiles }) {
 
   // Preview ke liye currently selected document
   const [previewFile, setPreviewFile] = useState(null);
-
+ 
   // =====================================
   // 1. Upload Documents
   // =====================================
@@ -85,7 +85,9 @@ const handleDelete = (idToDelete) => {
   // =====================================
   // 3. Format File Size
   // =====================================
-
+// File ka size bytes me aata hai, isko KB / MB me badal rahe hain
+// 1024 bytes = 1 KB, 1024 * 1024 = 1048576 bytes = 1 MB
+// Agar file 1 MB se choti hai to KB me dikhao, warna MB me dikhao
   const formatFileSize = (bytes) => {
     if (bytes < 1024 * 1024) {
       return (bytes / 1024).toFixed(1) + " KB";

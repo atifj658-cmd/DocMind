@@ -7,10 +7,8 @@ import {
   CalendarDays
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-
 function Dashboard({ files = [], conversations = [] }) {
   const navigate = useNavigate();
-
   // File size ko readable format mein convert karta hai.
   const formatFileSize = (bytes = 0) => {
     if (bytes < 1024) return `${bytes} B`;
